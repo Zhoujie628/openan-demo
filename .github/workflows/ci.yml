@@ -84,28 +84,46 @@ jobs:
           node-version: "22"
           cache: npm
           cache-dependency-path: ${{ matrix.pkg }}/package-lock.json
-      # Packages gain their test script one PR at a time; a package without one
-      # passes with a notice instead of failing the whole run.
-      - name: Detect a test script
+      # Every package now has tests, so a missing or non-gating test script is a
+      # failure rather than a skip: otherwise deleting `--coverage` from the
+      # script would silently disable the coverage gate.
+      - name: Assert the package declares a coverage-gated test
         id: guard
         run: |
-          node -e "const s = (require('./package.json').scripts || {}).test; console.log('has=' + (s ? 'true' : 'false'))" >> "$GITHUB_OUTPUT"
+          node -e "
+            const scripts = require('./package.json').scripts || {};
+            if (!scripts.test) {
+              console.error('::error::package.json declares no test script');
+              process.exit(1);
+            }
+            if (!scripts.test.includes('--coverage')) {
+              console.error('::error::the test script must run coverage, got: ' + scripts.test);
+              process.exit(1);
+            }
+          "
           echo "slug=${PKGSLUG//\//-}" >> "$GITHUB_OUTPUT"
         env:
           PKGSLUG: ${{ matrix.pkg }}
       - name: Install
-        if: steps.guard.outputs.has == 'true'
         run: npm ci
       - name: Test
-        if: steps.guard.outputs.has == 'true'
         run: npm test
+      # vitest passes with a 100% ratio when the coverage include patterns match
+      # nothing (a renamed or moved source directory), so assert it measured code.
+      - name: Assert coverage actually measured source files
+        run: |
+          node -e "
+            const summary = require('./coverage/coverage-summary.json').total.lines;
+            if (!summary.total) {
+              console.error('::error::coverage measured 0 lines - the include patterns matched no source');
+              process.exit(1);
+            }
+            console.log('measured ' + summary.total + ' lines at ' + summary.pct + '%');
+          "
       - name: Upload coverage report
-        if: always() && steps.guard.outputs.has == 'true'
+        if: always()
         uses: actions/upload-artifact@v4
         with:
           name: coverage-${{ steps.guard.outputs.slug }}
           path: ${{ matrix.pkg }}/coverage
           if-no-files-found: ignore
-      - name: Notice
-        if: steps.guard.outputs.has != 'true'
-        run: echo "::notice title=No test script::${{ matrix.pkg }} declares no test script yet; nothing to run."
