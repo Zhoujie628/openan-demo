@@ -11,7 +11,7 @@
     "electron:preview": "vite build && electron .",
     "dist:exe": "vite build && electron-builder --win portable",
     "build:browser": "vite build && node scripts/build-browser.mjs",
-    "test": "vitest run",
+    "test": "vitest run --coverage",
     "test:coverage": "vitest run --coverage"
   },
   "dependencies": {

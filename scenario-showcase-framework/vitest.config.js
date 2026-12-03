@@ -29,6 +29,8 @@ export default defineConfig({
         restoreMocks: true,
         clearMocks: true,
         coverage: {
+      // Line coverage gate: enforced whenever `npm test` runs.
+      thresholds: { lines: 95 },
             provider: 'v8',
             include: ['src/**/*.{js,jsx}'],
             reporter: ['json-summary', 'text-summary'],

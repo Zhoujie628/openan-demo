@@ -8,7 +8,7 @@
     "dev": "vite --host",
     "build": "vite build",
     "build:plugin": "vite build --config vite.bundle.config.js",
-    "test": "vitest run",
+    "test": "vitest run --coverage",
     "test:watch": "vitest",
     "test:coverage": "vitest run --coverage.enabled --coverage.reporter=json-summary --coverage.reporter=text-summary --coverage.include=\"src/**/*.{js,jsx}\""
   },

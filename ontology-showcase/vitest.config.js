@@ -10,6 +10,8 @@ export default defineConfig({
     setupFiles: ['test/setup.js'],
     testTimeout: 30000,
     coverage: {
+      // Line coverage gate: enforced whenever `npm test` runs.
+      thresholds: { lines: 95 },
       provider: 'v8',
       include: ['src/**/*.{js,jsx}', 'server/**/*.js'],
       exclude: ['src/main.jsx', 'vite.config.js', 'vitest.config.js'],
