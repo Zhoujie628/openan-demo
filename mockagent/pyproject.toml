@@ -25,9 +25,22 @@ build-backend = "hatchling.build"
 packages = ["mockagent_engine"]
 
 [dependency-groups]
-dev = ["pytest>=8", "pytest-asyncio>=0.24"]
+dev = ["coverage[toml]>=7.4", "pytest>=8", "pytest-asyncio>=0.24"]
 
 [tool.pytest.ini_options]
 asyncio_mode = "auto"
 testpaths = ["tests"]
 pythonpath = ["."]
+
+# Line coverage gate over the product sources, enforced by CI through
+# `coverage report`. Test code stays out of the denominator.
+[tool.coverage.run]
+branch = false
+source = ["mockagent_engine", "agents"]
+omit = ["*/tests/*", "*/test_*.py", "*/conftest.py"]
+
+[tool.coverage.report]
+fail_under = 95
+show_missing = true
+skip_empty = true
+exclude_lines = ["pragma: no cover", "if __name__ == .__main__.:"]

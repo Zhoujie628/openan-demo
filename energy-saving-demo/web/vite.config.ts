@@ -15,4 +15,15 @@ export default defineConfig({
   resolve: { alias: { '@': path.resolve(import.meta.dirname, './src') } },
   build: { outDir: '../server/public/dashboard', emptyOutDir: true },
   server: { proxy: { '/api': 'http://127.0.0.1:8000', '/health': 'http://127.0.0.1:8000' } },
+  // Vitest reads this file; the coverage block is the 95% line gate that
+  // `npm test` enforces over the app sources (test files excluded).
+  test: {
+    coverage: {
+      provider: 'v8',
+      include: ['src/**/*.{js,jsx,ts,tsx}'],
+      exclude: ['**/*.test.*', 'test/**', '**/*.json', '**/*.css'],
+      reporter: ['html', 'json-summary', 'text'],
+      thresholds: { lines: 95 },
+    },
+  },
 })
